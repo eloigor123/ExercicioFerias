@@ -1,0 +1,161 @@
+import os
+from colorama import Fore, Style, init
+
+init()
+
+arquivo = "alunos.txt"
+
+def cadastrar_aluno():
+    print(Fore.CYAN + "\n===== CADASTRAR ALUNO =====" + Style.RESET_ALL)
+    nome = input("Digite o nome do aluno: ").strip()
+    nota_str = input("Digite a nota do aluno: ").strip()
+    
+    nota_str = nota_str.replace(",", ".")
+    
+    try:
+        nota = float(nota_str)
+    except ValueError:
+        print(Fore.YELLOW + "Digite apenas números." + Style.RESET_ALL)
+        return
+
+    with open(arquivo, "a", encoding="utf-8") as f:
+        f.write(f"{nome};{nota}\n")
+        
+    print(Fore.GREEN + "Aluno cadastrado com sucesso!\n" + Style.RESET_ALL)
+
+
+def listar_alunos():
+    if not os.path.exists(arquivo):
+        print(Fore.RED + "Aluno não encontrado\n" + Style.RESET_ALL)
+        return
+        
+    with open(arquivo, "r", encoding="utf-8") as f:
+        linhas = f.readlines()
+        
+    if len(linhas) == 0:
+        print(Fore.RED + "Aluno não encontrado\n" + Style.RESET_ALL)
+        return
+
+    print(Fore.CYAN + "\n============================================================")
+    print("                   ALUNOS CADASTRADOS")
+    print("============================================================" + Style.RESET_ALL)
+    print("NOME                           NOTA         STATUS")
+    print("------------------------------------------------------------")
+    
+    for linha in linhas:
+        dados = linha.strip().split(";")
+        if len(dados) == 2:
+            nome = dados[0]
+            nota = float(dados[1])
+            
+            if nota >= 6.0:
+                status = Fore.GREEN + "APROVADO" + Style.RESET_ALL
+            else:
+                status = Fore.RED + "REPROVADO" + Style.RESET_ALL
+                
+            print(f"{nome:<30} {nota:<12} {status}")
+    print("\n")
+
+
+def alterar_aluno():
+    if not os.path.exists(arquivo):
+        print(Fore.RED + "Aluno não encontrado\n" + Style.RESET_ALL)
+        return
+
+    print(Fore.CYAN + "\n===== ALTERAR ALUNO =====" + Style.RESET_ALL)
+    nome_pesquisa = input("Digite o nome do aluno que deseja alterar: ").strip()
+    
+    with open(arquivo, "r", encoding="utf-8") as f:
+        linhas = f.readlines()
+        
+    aluno_encontrado = False
+    novas_linhas = []
+    
+    for linha in linhas:
+        dados = linha.strip().split(";")
+        if len(dados) == 2:
+            nome = dados[0]
+            
+            if nome == nome_pesquisa:
+                aluno_encontrado = True
+                novo_nome = input("Digite o novo nome: ").strip()
+                nova_nota_str = input("Digite a nova nota: ").strip()
+                
+                nova_nota_str = nova_nota_str.replace(",", ".")
+                
+                try:
+                    nova_nota = float(nova_nota_str)
+                except ValueError:
+                    print(Fore.YELLOW + "Digite apenas números.\n" + Style.RESET_ALL)
+                    return
+                    
+                novas_linhas.append(f"{novo_nome};{nova_nota}\n")
+            else:
+                novas_linhas.append(linha)
+                
+    if aluno_encontrado:
+        with open(arquivo, "w", encoding="utf-8") as f:
+            for linha in novas_linhas:
+                f.write(linha)
+        print(Fore.GREEN + "Aluno alterado com sucesso!\n" + Style.RESET_ALL)
+    else:
+        print(Fore.RED + "Aluno não encontrado\n" + Style.RESET_ALL)
+
+
+def excluir_aluno():
+    if not os.path.exists(arquivo):
+        print(Fore.RED + "Aluno não encontrado\n" + Style.RESET_ALL)
+        return
+
+    print(Fore.CYAN + "\n===== EXCLUIR ALUNO =====" + Style.RESET_ALL)
+    nome_pesquisa = input("Digite o nome do aluno que deseja excluir: ").strip()
+    
+    with open(arquivo, "r", encoding="utf-8") as f:
+        linhas = f.readlines()
+        
+    aluno_encontrado = False
+    novas_linhas = []
+    
+    for linha in linhas:
+        dados = linha.strip().split(";")
+        if len(dados) == 2:
+            nome = dados[0]
+            
+            if nome == nome_pesquisa:
+                aluno_encontrado = True
+            else:
+                novas_linhas.append(linha)
+                
+    if aluno_encontrado:
+        with open(arquivo, "w", encoding="utf-8") as f:
+            for linha in novas_linhas:
+                f.write(linha)
+        print(Fore.GREEN + "Aluno excluído com sucesso!\n" + Style.RESET_ALL)
+    else:
+        print(Fore.RED + "Aluno não encontrado\n" + Style.RESET_ALL)
+
+
+while True:
+    print(Fore.CYAN + "==================================================")
+    print("               SISTEMA DE ALUNOS")
+    print("==================================================" + Style.RESET_ALL)
+    print(Fore.GREEN + "1 - Cadastrar aluno" + Style.RESET_ALL)
+    print(Fore.CYAN + "2 - Listar alunos" + Style.RESET_ALL)
+    print(Fore.YELLOW + "3 - Alterar aluno" + Style.RESET_ALL)
+    print(Fore.RED + "4 - Excluir aluno" + Style.RESET_ALL)
+    print("0 - Sair\n")
+    
+    opcao = input(Fore.MAGENTA + "Escolha uma opção: " + Style.RESET_ALL).strip()
+    
+    if opcao == "1":
+        cadastrar_aluno()
+    elif opcao == "2":
+        listar_alunos()
+    elif opcao == "3":
+        alterar_aluno()
+    elif opcao == "4":
+        excluir_aluno()
+    elif opcao == "0":
+        break
+    else:
+        print(Fore.RED + "Opção inválida! Tente novamente.\n" + Style.RESET_ALL)
